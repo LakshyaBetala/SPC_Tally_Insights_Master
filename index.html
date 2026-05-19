@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Supreme Petro Chemicals — Business Intelligence</title>
+  <meta name="description" content="Real-time financial intelligence dashboard for Supreme Petro Chemicals — Tally Connect integrated analytics for Sales, Orders, Inventory & Procurement.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2334d399'/><text x='16' y='21' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='11' fill='%2308080a'>SPC</text></svg>">
+</head>
+<body>
+  <a href="#main-content" class="skip-link" style="position:absolute;left:-9999px;top:0;z-index:999;background:var(--accent);color:var(--bg-deepest);padding:8px 16px;font-size:14px;">Skip to main content</a>
+  <div class="app">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" role="navigation" aria-label="Main navigation">
+      <div class="sidebar-logo">
+        <div class="logo-mark">SPC</div>
+        <span class="logo-text">Supreme Petro</span>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-item active" data-view="overview" role="button" tabindex="0" aria-label="Overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Overview</span></div>
+        <div class="nav-item" data-view="sales" role="button" tabindex="0" aria-label="Sales"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>Sales</span></div>
+        <div class="nav-item" data-view="orders" role="button" tabindex="0" aria-label="Orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M16 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V8Z"/><polyline points="14 3 14 8 21 8"/></svg><span>Orders</span></div>
+        <div class="nav-item" data-view="inventory" role="button" tabindex="0" aria-label="Inventory"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg><span>Inventory</span></div>
+        <div class="nav-item" data-view="procurement" role="button" tabindex="0" aria-label="Procurement"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg><span>Procurement</span></div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sync-indicator"><div class="sync-dot"></div><span class="sync-text">Tally Connected</span></div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main" id="main-content">
+      <header class="header">
+        <div class="header-left">
+          <h1 class="header-title" id="page-title">Overview</h1>
+          <span class="header-subtitle" id="page-subtitle">Supreme Petro Chemicals · FY 2025-26</span>
+        </div>
+        <div class="header-center">
+          <button class="period-btn" data-period="today">Today</button>
+          <button class="period-btn" data-period="week">Week</button>
+          <button class="period-btn active" data-period="month">Month</button>
+          <button class="period-btn" data-period="quarter">Quarter</button>
+          <button class="period-btn" data-period="year">Year</button>
+        </div>
+        <div class="header-right">
+          <div class="sync-pill"><div class="dot"></div><span id="sync-status">Synced 2m ago</span></div>
+          <button class="btn-icon" id="btn-refresh" aria-label="Refresh data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg></button>
+          <button class="btn-export" id="btn-export" aria-label="Export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export</button>
+        </div>
+      </header>
+
+      <div class="content">
+        <!-- OVERVIEW -->
+        <section class="dashboard-section active" id="view-overview">
+          <div class="section-grid grid-4" id="overview-kpis"></div>
+          <div class="section-grid grid-2-1 mt-20">
+            <div class="chart-card animate-in stagger-5"><div class="chart-header"><div><div class="chart-title">Monthly Revenue</div><div class="chart-subtitle">FY 2025-26 · ₹ in Crores</div></div></div><div class="chart-container" style="height:220px"><canvas id="chart-overview-revenue"></canvas></div></div>
+            <div class="chart-card animate-in stagger-6"><div class="chart-header"><div><div class="chart-title">Order Pipeline</div><div class="chart-subtitle">Current status distribution</div></div></div><div class="chart-container" style="height:220px"><canvas id="chart-overview-pipeline"></canvas></div></div>
+          </div>
+          <div class="chart-card mt-20 animate-in stagger-7"><div class="chart-header"><div><div class="chart-title">Action Items</div><div class="chart-subtitle">Items requiring immediate attention</div></div></div><div id="overview-alerts"></div></div>
+        </section>
+
+        <!-- SALES -->
+        <section class="dashboard-section" id="view-sales">
+          <div class="section-grid grid-4" id="sales-kpis"></div>
+          <div class="section-grid grid-2 mt-20">
+            <div class="chart-card animate-in stagger-5"><div class="chart-header"><div><div class="chart-title">Actual vs Target</div><div class="chart-subtitle">Monthly revenue performance · ₹ in Crores</div></div></div><div class="chart-container" style="height:240px"><canvas id="chart-sales-revenue"></canvas></div></div>
+            <div class="chart-card animate-in stagger-6"><div class="chart-header"><div><div class="chart-title">Top Products</div><div class="chart-subtitle">Revenue contribution · ₹ in Crores</div></div></div><div class="chart-container" style="height:240px"><canvas id="chart-sales-products"></canvas></div></div>
+          </div>
+          <div class="section-grid grid-2 mt-20">
+            <div class="chart-card animate-in stagger-7"><div class="chart-header"><div><div class="chart-title">Region Mix</div><div class="chart-subtitle">Revenue by geography</div></div></div><div id="sales-regions"></div></div>
+            <div class="chart-card animate-in stagger-8"><div class="chart-header"><div><div class="chart-title">Receivables Ageing</div><div class="chart-subtitle">Due in 7 days: <span class="text-accent" id="recv-7d"></span></div></div></div><table class="data-table" id="sales-receivables"><thead><tr><th>Bucket</th><th class="text-right">Amount</th><th class="text-right">Invoices</th><th>Share</th></tr></thead><tbody></tbody></table></div>
+          </div>
+        </section>
+
+        <!-- ORDERS -->
+        <section class="dashboard-section" id="view-orders">
+          <div class="section-grid grid-4" id="orders-kpis"></div>
+          <div class="section-grid grid-2 mt-20">
+            <div class="chart-card animate-in stagger-5"><div class="chart-header"><div><div class="chart-title">Status Pipeline</div><div class="chart-subtitle">Current order distribution</div></div></div><div class="chart-container" style="height:240px"><canvas id="chart-orders-status"></canvas></div></div>
+            <div class="chart-card animate-in stagger-6"><div class="chart-header"><div><div class="chart-title">Delivery Performance</div><div class="chart-subtitle">On-time vs delayed — % of orders</div></div></div><div class="chart-container" style="height:240px"><canvas id="chart-orders-delivery"></canvas></div></div>
+          </div>
+          <div class="chart-card mt-20 animate-in stagger-7"><div class="chart-header"><div><div class="chart-title">Recent Orders</div><div class="chart-subtitle">Latest sales orders from Tally</div></div></div><table class="data-table" id="orders-recent"><thead><tr><th>Order</th><th>Customer</th><th>Product</th><th class="text-right">Qty</th><th class="text-right">Value</th><th>Status</th><th>Date</th></tr></thead><tbody></tbody></table></div>
+        </section>
+
+        <!-- INVENTORY -->
+        <section class="dashboard-section" id="view-inventory">
+          <div class="section-grid grid-4" id="inventory-kpis"></div>
+          <div class="section-grid grid-2 mt-20">
+            <div class="chart-card animate-in stagger-5"><div class="chart-header"><div><div class="chart-title">Stock by Category</div><div class="chart-subtitle">Value distribution · ₹ in Crores</div></div></div><div class="chart-container" style="height:240px"><canvas id="chart-inv-category"></canvas></div></div>
+            <div class="chart-card animate-in stagger-6"><div class="chart-header"><div><div class="chart-title">Stock Levels</div><div class="chart-subtitle">Critical items requiring action</div></div></div><div id="inv-thresholds"></div></div>
+          </div>
+          <div class="chart-card mt-20 animate-in stagger-7"><div class="chart-header"><div><div class="chart-title">Stock Movement</div><div class="chart-subtitle">Opening → Purchase → Sales → Transfer → Closing</div></div></div><table class="data-table" id="inv-movement"><thead><tr><th>Item</th><th class="text-right">Opening</th><th class="text-right">Purchased</th><th class="text-right">Sold</th><th class="text-right">Transfer</th><th class="text-right">Closing</th><th>Unit</th></tr></thead><tbody></tbody></table></div>
+        </section>
+
+        <!-- PROCUREMENT -->
+        <section class="dashboard-section" id="view-procurement">
+          <div class="section-grid grid-4" id="procurement-kpis"></div>
+          <div class="section-grid grid-2 mt-20">
+            <div class="chart-card animate-in stagger-5"><div class="chart-header"><div><div class="chart-title">Purchase Spend</div><div class="chart-subtitle">Monthly procurement · ₹ in Crores</div></div></div><div class="chart-container" style="height:240px"><canvas id="chart-proc-trend"></canvas></div></div>
+            <div class="chart-card animate-in stagger-6"><div class="chart-header"><div><div class="chart-title">Supplier Mix</div><div class="chart-subtitle">Top 5 suppliers by spend</div></div></div><div class="chart-container" style="height:240px"><canvas id="chart-proc-supplier"></canvas></div></div>
+          </div>
+          <div class="section-grid grid-2 mt-20">
+            <div class="chart-card animate-in stagger-7"><div class="chart-header"><div><div class="chart-title">MSME Compliance</div><div class="chart-subtitle">45-day payment window tracking</div></div></div><div id="proc-msme"></div></div>
+            <div class="chart-card animate-in stagger-8"><div class="chart-header"><div><div class="chart-title">ITC Risk</div><div class="chart-subtitle">Invoices with reversal risk</div></div></div><table class="data-table" id="proc-itc"><thead><tr><th>Invoice</th><th>Vendor</th><th class="text-right">Amount</th><th>Risk</th></tr></thead><tbody></tbody></table></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="alert" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="data.js"></script>
+  <script src="charts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
