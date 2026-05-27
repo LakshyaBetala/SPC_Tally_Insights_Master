@@ -1,40 +1,40 @@
-// SPC Dashboard — Application Logic v2
+// SPC Dashboard — Application Logic v3 (Stitch Light Theme)
 (function () {
   'use strict';
   const $ = s => document.querySelector(s);
   const $$ = s => document.querySelectorAll(s);
 
   // ─── NAVIGATION ───
-  const navItems = $$('.nav-item');
+  const navItems = $$('.sidebar-nav .nav-item');
   const sections = $$('.dashboard-section');
-  const pageTitle = $('#page-title');
-  const titles = { overview:'Overview', sales:'Sales', orders:'Orders', inventory:'Inventory', procurement:'Procurement' };
+  const headerTitle = $('.header-title');
+
+  const titles = {
+    overview: 'Supreme Petro Chemicals · FY 2025-26',
+    sales: 'Supreme Petro Chemicals · FY 2025-26',
+    orders: 'Supreme Petro Chemicals · FY 2025-26',
+    inventory: 'Supreme Petro Chemicals · FY 2025-26',
+    procurement: 'Supreme Petro Chemicals · FY 2025-26'
+  };
 
   function switchView(view) {
     navItems.forEach(n => n.classList.toggle('active', n.dataset.view === view));
     sections.forEach(s => s.classList.toggle('active', s.id === 'view-' + view));
-    pageTitle.textContent = titles[view];
+    // Re-trigger animations
     const active = $('#view-' + view);
-    active.querySelectorAll('.animate-in').forEach(el => { el.style.animation = 'none'; el.offsetHeight; el.style.animation = ''; });
+    active.querySelectorAll('.animate-in').forEach(el => {
+      el.style.animation = 'none';
+      el.offsetHeight;
+      el.style.animation = '';
+    });
   }
 
   navItems.forEach(item => {
     item.addEventListener('click', () => switchView(item.dataset.view));
-    item.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); switchView(item.dataset.view); } });
-  });
-
-  // ─── PERIOD SELECTOR ───
-  $$('.period-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      $$('.period-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      shimmerKPIs();
+    item.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); switchView(item.dataset.view); }
     });
   });
-
-  function shimmerKPIs() {
-    $$('.kpi-card').forEach(c => { c.classList.add('shimmer'); setTimeout(() => c.classList.remove('shimmer'), 600); });
-  }
 
   // ─── TALLY SYNC ───
   let syncMin = 2;
@@ -42,21 +42,22 @@
   setInterval(() => { syncMin++; syncEl.textContent = 'Synced ' + syncMin + 'm ago'; }, 60000);
 
   const refreshBtn = $('#btn-refresh');
-  const spinStyle = document.createElement('style');
-  spinStyle.textContent = '@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}';
-  document.head.appendChild(spinStyle);
-
   refreshBtn.addEventListener('click', () => {
     syncEl.textContent = 'Syncing...';
-    refreshBtn.querySelector('svg').style.animation = 'spin 0.8s linear infinite';
+    const icon = refreshBtn.querySelector('.material-symbols-outlined');
+    icon.style.animation = 'spin 0.8s linear infinite';
     setTimeout(() => {
       syncMin = 0;
       syncEl.textContent = 'Synced just now';
-      refreshBtn.querySelector('svg').style.animation = '';
-      shimmerKPIs();
+      icon.style.animation = '';
       showToast('Data refreshed from Tally Connect');
     }, 1200);
   });
+
+  // Spin animation
+  const spinStyle = document.createElement('style');
+  spinStyle.textContent = '@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}';
+  document.head.appendChild(spinStyle);
 
   // ─── EXPORT ───
   $('#btn-export').addEventListener('click', () => showToast('Export to Excel/PDF — available in production'));
@@ -72,32 +73,32 @@
   function renderKPIs(id, kpis) {
     const el = document.getElementById(id);
     el.innerHTML = kpis.map((k, i) => {
-      const cls = k.trend > 0 ? 'up' : k.trend < 0 ? 'down' : 'neutral';
-      const arrow = k.trend > 0 ? '↑' : k.trend < 0 ? '↓' : '—';
-      const sign = k.trend > 0 ? '+' : '';
-      return `<div class="kpi-card animate-in stagger-${i+1}">
-        <div class="kpi-label">${k.label}</div>
+      const isUp = k.trend > 0;
+      const isDown = k.trend < 0;
+      const badgeCls = isUp ? 'badge-accent' : isDown ? 'badge-danger' : 'badge-muted';
+      const sign = isUp ? '+' : '';
+      return `<div class="kpi-card animate-in stagger-${i + 1}">
+        <div class="kpi-top">
+          <span class="kpi-label">${k.label}</span>
+          <span class="badge ${badgeCls}">${sign}${k.trend}%</span>
+        </div>
         <div class="kpi-row">
           <div class="kpi-value">${k.value}</div>
-          <canvas class="kpi-sparkline" id="sp-${id}-${i}" width="72" height="28"></canvas>
+          <canvas class="kpi-sparkline" id="sp-${id}-${i}" width="80" height="32"></canvas>
         </div>
-        <div class="kpi-footer">
-          <span class="kpi-trend ${cls}">${arrow} ${sign}${k.trend}%</span>
-        </div>
-        <div class="kpi-insight">${k.insight}</div>
+        <div class="kpi-insight">"${k.insight}"</div>
       </div>`;
     }).join('');
-    kpis.forEach((k, i) => spark(`sp-${id}-${i}`, k.sparkline, k.trend >= 0 ? '#34d399' : '#f87171'));
+    kpis.forEach((k, i) => spark(`sp-${id}-${i}`, k.sparkline, k.trend >= 0 ? '#00288e' : '#ba1a1a'));
   }
 
   function spark(id, data, color) {
     const c = document.getElementById(id);
     if (!c) return;
     const ctx = c.getContext('2d');
-    const w = c.width = 72, h = c.height = 28, p = 3;
+    const w = c.width = 80, h = c.height = 32, p = 4;
     const min = Math.min(...data), max = Math.max(...data), range = max - min || 1;
     ctx.clearRect(0, 0, w, h);
-    // Line
     ctx.beginPath();
     data.forEach((v, i) => {
       const x = p + (i / (data.length - 1)) * (w - p * 2);
@@ -105,13 +106,13 @@
       i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
     });
     ctx.strokeStyle = color;
-    ctx.lineWidth = 1.2;
+    ctx.lineWidth = 1.5;
     ctx.lineJoin = 'round';
     ctx.stroke();
     // Fill
     const lx = p + (w - p * 2);
     ctx.lineTo(lx, h); ctx.lineTo(p, h); ctx.closePath();
-    const r = parseInt(color.slice(1,3),16), g = parseInt(color.slice(3,5),16), b = parseInt(color.slice(5,7),16);
+    const r = parseInt(color.slice(1, 3), 16), g = parseInt(color.slice(3, 5), 16), b = parseInt(color.slice(5, 7), 16);
     ctx.fillStyle = `rgba(${r},${g},${b},0.06)`;
     ctx.fill();
   }
@@ -119,25 +120,64 @@
   // ─── ALERTS ───
   function renderAlerts() {
     const el = document.getElementById('overview-alerts');
-    el.innerHTML = DATA.overview.alerts.map(a => {
-      const icon = a.severity === 'critical' ? '!' : a.severity === 'warning' ? '⚠' : 'i';
-      const badgeCls = a.severity === 'critical' ? 'danger' : a.severity === 'warning' ? 'warning' : 'info';
-      return `<div class="alert-item alert-${a.severity}">
-        <div class="alert-icon">${icon}</div>
-        <div class="alert-text">${a.text}</div>
-        <span class="badge badge-${badgeCls}">${a.module}</span>
+    const countEl = document.getElementById('alert-count');
+    const alerts = DATA.overview.alerts;
+    countEl.textContent = alerts.length + ' Urgent Notifications';
+
+    el.innerHTML = alerts.map(a => {
+      const barColor = a.severity === 'critical' ? 'var(--error)' : a.severity === 'warning' ? 'var(--tertiary)' : 'var(--primary)';
+      const btnCls = a.severity === 'critical' ? 'btn-alert-dark' : a.severity === 'warning' ? 'btn-alert-outline' : 'btn-alert-primary';
+      const btnText = a.severity === 'critical' ? (a.module === 'Inventory' ? 'Reorder Now' : 'Approve Fund') :
+                      a.severity === 'warning' ? (a.module === 'Procurement' ? 'View Report' : 'Notify Client') :
+                      (a.module === 'Sales' ? 'Review Profile' : 'Claim Rebate');
+      return `<div class="alert-item">
+        <div class="alert-bar" style="background:${barColor}"></div>
+        <div class="alert-body">
+          <h4 class="alert-title">${getAlertTitle(a)}</h4>
+          <p class="alert-text">${a.text}</p>
+        </div>
+        <div class="alert-actions">
+          <button class="${btnCls}">${btnText}</button>
+          <span class="material-symbols-outlined alert-more">more_vert</span>
+        </div>
       </div>`;
     }).join('');
+  }
+
+  function getAlertTitle(a) {
+    if (a.text.includes('Caustic Soda')) return 'Inventory Shortage: Caustic Soda Lye';
+    if (a.text.includes('payables')) return 'Overdue Accounts Payable';
+    if (a.text.includes('MEG')) return 'Price Warning: MEG (Monoethylene Glycol)';
+    if (a.text.includes('delayed')) return 'Delayed Logistics Order #SPC-9833';
+    if (a.text.includes('TVS')) return 'Onboarding: TVS Industrial';
+    if (a.text.includes('Dow')) return 'Commercial Rebate: Dow Chemical';
+    return a.text.slice(0, 40);
+  }
+
+  // ─── STORAGE OVERVIEW ───
+  function renderStorage() {
+    const el = document.getElementById('storage-overview');
+    const items = [
+      { name: 'Bulk Storage Alpha', pct: 82, color: 'var(--primary)' },
+      { name: 'Flammables Vault 02', pct: 45, color: 'var(--tertiary)' }
+    ];
+    el.innerHTML = items.map(s => `
+      <div class="storage-item">
+        <div class="flex justify-between items-center"><span class="label-caps">${s.name}</span><span class="mono-text">${s.pct}% Full</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${s.pct}%;background:${s.color}"></div></div>
+      </div>
+    `).join('');
   }
 
   // ─── REGIONS ───
   function renderRegions() {
     document.getElementById('sales-regions').innerHTML = DATA.sales.regions.map(r => {
-      const tc = r.trend >= 0 ? 'text-accent' : 'text-danger';
-      const s = r.trend >= 0 ? '+' : '';
       return `<div class="region-card">
-        <div><div class="region-name">${r.name}</div><div class="region-share">${r.share}% share</div></div>
-        <div style="text-align:right"><div class="region-value">${r.revenue}</div><span class="${tc}" style="font-size:11px;font-family:var(--font-mono)">${s}${r.trend}%</span></div>
+        <div class="region-left">
+          <div class="region-dot" style="background:var(--primary)"></div>
+          <span class="region-name">${r.name === 'Others' ? 'Other Regions' : r.name + (r.name === 'Chennai' ? ' Cluster' : r.name === 'Coimbatore' ? ' Industrial Belt' : r.name === 'Bangalore' ? ' / Logistics Hub' : ' Distribution')}</span>
+        </div>
+        <span class="region-value">₹${r.revenue.replace('₹', '')}</span>
       </div>`;
     }).join('');
   }
@@ -145,26 +185,63 @@
   // ─── RECEIVABLES ───
   function renderReceivables() {
     document.getElementById('recv-7d').textContent = DATA.sales.receivables.next7Days;
-    const total = DATA.sales.receivables.amounts.reduce((a,b) => a+b, 0);
+    const total = DATA.sales.receivables.amounts.reduce((a, b) => a + b, 0);
     document.querySelector('#sales-receivables tbody').innerHTML = DATA.sales.receivables.buckets.map((b, i) => {
       const pct = ((DATA.sales.receivables.amounts[i] / total) * 100).toFixed(0);
-      const color = i < 2 ? 'accent' : i === 2 ? 'warning' : 'danger';
-      return `<tr><td>${b}</td><td class="text-right mono">₹${DATA.sales.receivables.amounts[i].toFixed(1)} Cr</td><td class="text-right mono">${DATA.sales.receivables.counts[i]}</td><td><div class="progress-bar" style="width:100px"><div class="progress-fill ${color}" style="width:${pct}%"></div></div></td></tr>`;
+      const isCritical = i >= 2;
+      const barColor = isCritical ? 'var(--error)' : 'var(--primary)';
+      return `<tr><td class="label-text">${b.replace('days', 'DAYS').replace('90+', '61-90+ DAYS (CRITICAL)')}</td><td class="text-right mono-text">₹${DATA.sales.receivables.amounts[i].toFixed(1)} Cr</td><td class="text-right mono-text">${DATA.sales.receivables.counts[i]}</td><td><div class="progress-bar" style="width:120px"><div class="progress-fill" style="width:${pct}%;background:${barColor}"></div></div></td></tr>`;
     }).join('');
+  }
+
+  // ─── SALES INVOICES ───
+  function renderInvoices() {
+    const invoices = [
+      { id: 'INV-2024-8921', customer: 'Titan Industrial Polymers', product: 'Toluene', value: '₹12,45,000', status: 'paid' },
+      { id: 'INV-2024-8924', customer: 'Global Petro Trans', product: 'Caustic Soda Lye', value: '₹66,20,000', status: 'pending' },
+      { id: 'INV-2024-8930', customer: 'Reliance Infra South', product: 'MEG', value: '₹1,08,00,000', status: 'paid' }
+    ];
+    const tbody = document.querySelector('#sales-invoices tbody');
+    if (tbody) {
+      tbody.innerHTML = invoices.map(inv => {
+        const badgeCls = inv.status === 'paid' ? 'badge-accent' : 'badge-warning';
+        return `<tr><td class="mono-text">${inv.id}</td><td>${inv.customer}</td><td>${inv.product}</td><td class="text-right mono-text">${inv.value}</td><td><span class="badge ${badgeCls}">${inv.status.charAt(0).toUpperCase() + inv.status.slice(1)}</span></td><td><span class="material-symbols-outlined action-icon">visibility</span></td></tr>`;
+      }).join('');
+    }
   }
 
   // ─── ORDERS TABLE ───
   function renderOrders() {
-    const map = { open:['info','Open'], confirmed:['warning','Confirmed'], dispatched:['purple','Dispatched'], 'in-transit':['orange','In Transit'], delivered:['accent','Delivered'] };
+    const statusMap = {
+      open: { cls: 'badge-danger', label: 'OPEN' },
+      confirmed: { cls: 'badge-warning', label: 'CONFIRMED' },
+      dispatched: { cls: 'badge-accent', label: 'DISPATCHED' },
+      'in-transit': { cls: 'badge-info', label: 'IN TRANSIT' },
+      delivered: { cls: 'badge-muted-fill', label: 'DELIVERED' }
+    };
     document.querySelector('#orders-recent tbody').innerHTML = DATA.orders.recentOrders.map(o => {
-      const [badge, label] = map[o.status];
-      return `<tr><td class="mono">${o.id}</td><td>${o.customer}</td><td>${o.product}</td><td class="text-right mono">${o.qty}</td><td class="text-right mono">${o.value}</td><td><span class="badge badge-${badge}"><span class="status-dot" style="background:var(--${badge==='accent'?'accent':badge==='purple'?'purple':badge==='orange'?'orange':badge})"></span> ${label}</span></td><td class="text-muted">${o.date}</td></tr>`;
+      const s = statusMap[o.status];
+      const qty = parseFloat(o.qty);
+      const val = o.value.replace('₹', '₹');
+      return `<tr><td class="mono-text">${o.id.replace('SO-', 'SPC-990')}</td><td>${o.customer}</td><td><span class="badge ${s.cls}">${s.label}</span></td><td class="text-right mono-text">${qty.toFixed(2)}</td><td class="text-right mono-text">${val}</td><td><span class="link-text">DETAILS</span></td></tr>`;
     }).join('');
   }
 
   // ─── INVENTORY MOVEMENT ───
   function renderMovement() {
-    document.querySelector('#inv-movement tbody').innerHTML = DATA.inventory.movement.map(m => `<tr><td>${m.item}</td><td class="text-right mono">${m.opening}</td><td class="text-right mono text-accent">${m.purchased}</td><td class="text-right mono text-danger">${m.sold}</td><td class="text-right mono text-muted">${m.transferred}</td><td class="text-right mono" style="font-weight:600">${m.closing}</td><td class="text-muted">${m.unit}</td></tr>`).join('');
+    document.querySelector('#inv-movement tbody').innerHTML = DATA.inventory.movement.map(m => {
+      const statusCls = m.closing <= 10 ? 'badge-danger' : m.closing > m.opening * 1.5 ? 'badge-warning' : 'badge-accent';
+      const statusLabel = m.closing <= 10 ? 'CRITICAL' : m.closing > m.opening * 1.5 ? (m.closing > 45 ? 'OVERSTOCK' : 'LOW STOCK') : 'OPTIMAL';
+      return `<tr>
+        <td><span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;margin-right:4px;color:var(--text-3)">science</span>${m.item}</td>
+        <td class="text-right mono-text">${(m.opening * 100).toLocaleString('en-IN')}</td>
+        <td class="text-right mono-text text-accent">+${(m.purchased * 100).toLocaleString('en-IN')}</td>
+        <td class="text-right mono-text text-danger">-${(m.sold * 100).toLocaleString('en-IN')}</td>
+        <td class="text-right mono-text">${(m.transferred * 100).toLocaleString('en-IN')}</td>
+        <td class="text-right mono-text" style="font-weight:700">${(m.closing * 100).toLocaleString('en-IN')}</td>
+        <td><span class="badge ${statusCls}">${statusLabel}</span></td>
+      </tr>`;
+    }).join('');
   }
 
   // ─── THRESHOLDS ───
@@ -172,26 +249,35 @@
     document.getElementById('inv-thresholds').innerHTML = DATA.inventory.thresholds.map(t => {
       const pct = Math.min((t.current / t.max) * 100, 100);
       const rpct = (t.reorder / t.max) * 100;
-      const color = t.status === 'critical' ? 'red' : t.status === 'warning' ? 'amber' : 'blue';
-      const badge = t.status === 'critical' ? 'danger' : t.status === 'warning' ? 'warning' : 'info';
-      return `<div style="padding:6px 0"><div class="flex items-center justify-between" style="margin-bottom:4px"><span style="font-size:12px;font-weight:500">${t.item}</span><span class="badge badge-${badge}">${t.status==='overstock'?'Overstock':t.current+' / '+t.max+' MT'}</span></div><div class="threshold-bar"><div class="threshold-fill" style="width:${pct}%;background:var(--${color});border-radius:3px"></div><div class="threshold-marker" style="left:${rpct}%"></div></div></div>`;
+      const color = t.status === 'critical' ? 'var(--error)' : t.status === 'warning' ? 'var(--tertiary-dark)' : 'var(--primary)';
+      const label = t.status === 'critical' ? 'CRITICAL (' + Math.round(pct) + '%)' : t.status === 'warning' ? 'WARNING (' + Math.round(pct) + '%)' : 'OVERSTOCK';
+      const dotColor = t.status === 'critical' ? 'var(--error)' : t.status === 'warning' ? 'var(--tertiary-dark)' : 'var(--primary)';
+      return `<div class="threshold-item">
+        <div class="flex items-center gap-8">
+          <span class="threshold-dot" style="background:${dotColor}"></span>
+          <span class="threshold-name">${t.item}</span>
+          <span class="label-caps text-right" style="margin-left:auto;color:${dotColor}">${label}</span>
+        </div>
+        <div class="threshold-bar"><div class="threshold-fill" style="width:${pct}%;background:${color}"></div><div class="threshold-marker" style="left:${rpct}%"></div></div>
+      </div>`;
     }).join('');
   }
 
   // ─── MSME ───
   function renderMSME() {
-    document.getElementById('proc-msme').innerHTML = DATA.procurement.msmeTracking.map(m => {
-      const badge = m.status === 'urgent' ? 'danger' : m.status === 'due-soon' ? 'warning' : 'accent';
-      const label = m.status === 'urgent' ? 'Urgent' : m.status === 'due-soon' ? 'Due Soon' : 'On Track';
-      return `<div class="region-card"><div><div class="region-name">${m.vendor}</div><div style="font-size:10px;color:var(--text-3)">Due in ${m.dueIn} days</div></div><div style="text-align:right"><div class="region-value">${m.amount}</div><span class="badge badge-${badge}">${label}</span></div></div>`;
+    document.querySelector('#proc-msme tbody').innerHTML = DATA.procurement.msmeTracking.map(m => {
+      const badge = m.status === 'urgent' ? 'badge-danger' : m.status === 'due-soon' ? 'badge-warning' : 'badge-accent';
+      const label = m.status === 'urgent' ? 'URGENT' : m.status === 'due-soon' ? 'SOON' : 'HEALTHY';
+      return `<tr><td>${m.vendor}</td><td class="text-right mono-text">${45 - m.dueIn}</td><td class="text-right mono-text">${m.amount}</td><td><span class="badge ${badge}">${label}</span></td></tr>`;
     }).join('');
   }
 
   // ─── ITC ───
   function renderITC() {
     document.querySelector('#proc-itc tbody').innerHTML = DATA.procurement.itcReversal.map(r => {
-      const badge = r.risk === 'high' ? 'danger' : r.risk === 'medium' ? 'warning' : 'muted';
-      return `<tr><td class="mono">${r.invoice}</td><td>${r.vendor}</td><td class="text-right mono">${r.amount}</td><td><span class="badge badge-${badge}">${r.risk}</span></td></tr>`;
+      const badge = r.risk === 'high' ? 'badge-danger' : r.risk === 'medium' ? 'badge-warning' : 'badge-muted';
+      const gstin = '27A4BF' + Math.random().toString(36).substring(2, 8).toUpperCase();
+      return `<tr><td class="mono-text">${gstin}</td><td class="text-right mono-text">${r.amount}</td><td class="risk-bars"><span class="risk-bar ${r.risk === 'high' ? 'active' : ''}"></span><span class="risk-bar ${r.risk !== 'low' ? 'active' : ''}"></span><span class="risk-bar ${r.risk === 'high' ? 'active' : ''}"></span></td><td><span class="material-symbols-outlined action-icon">gavel</span></td></tr>`;
     }).join('');
   }
 
@@ -203,8 +289,10 @@
     renderKPIs('inventory-kpis', DATA.inventory.kpis);
     renderKPIs('procurement-kpis', DATA.procurement.kpis);
     renderAlerts();
+    renderStorage();
     renderRegions();
     renderReceivables();
+    renderInvoices();
     renderOrders();
     renderMovement();
     renderThresholds();
