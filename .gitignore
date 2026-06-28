@@ -4,3 +4,7 @@ node_modules/
 .DS_Store
 Thumbs.db
 *.log
+build/
+data_live.jsx
+tally_vouchers_cache.json
+tally_config.json

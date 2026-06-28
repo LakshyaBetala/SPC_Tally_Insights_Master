@@ -1,0 +1,100 @@
+;; ==============================================================
+;; SPC Business Books - Custom API TDL
+;; Provides exact balances for Debtors, Creditors, and Stock
+;; ==============================================================
+
+;; --- 1. Debtors Report ---
+[Report: SPC Debtors]
+    Form: SPC Debtors Form
+[Form: SPC Debtors Form]
+    Part: SPC Debtors Part
+[Part: SPC Debtors Part]
+    Line: SPC Debtors Line
+    Repeat: SPC Debtors Line : SPC Debtors Col
+    Scroll: Vertical
+[Line: SPC Debtors Line]
+    Fields: SPC Ledger Name, SPC Ledger Bal
+[Field: SPC Ledger Name]
+    Use: Name Field
+    Set as: $Name
+    XML Tag: "PARTYNAME"
+[Field: SPC Ledger Bal]
+    Use: Amount Field
+    Set as: $ClosingBalance
+    XML Tag: "CLOSINGBALANCE"
+[Collection: SPC Debtors Col]
+    Type: Ledger
+    ChildOf: $$GroupSundryDebtors
+    BelongsTo: Yes
+    Fetch: Name, ClosingBalance
+
+;; --- 2. Creditors Report ---
+[Report: SPC Creditors]
+    Form: SPC Creditors Form
+[Form: SPC Creditors Form]
+    Part: SPC Creditors Part
+[Part: SPC Creditors Part]
+    Line: SPC Creditors Line
+    Repeat: SPC Creditors Line : SPC Creditors Col
+    Scroll: Vertical
+[Line: SPC Creditors Line]
+    Fields: SPC Ledger Name, SPC Ledger Bal
+[Collection: SPC Creditors Col]
+    Type: Ledger
+    ChildOf: $$GroupSundryCreditors
+    BelongsTo: Yes
+    Fetch: Name, ClosingBalance
+
+;; --- 3. Stock Group Report ---
+[Report: SPC Stock Groups]
+    Form: SPC Stock Group Form
+[Form: SPC Stock Group Form]
+    Part: SPC Stock Group Part
+[Part: SPC Stock Group Part]
+    Line: SPC Stock Group Line
+    Repeat: SPC Stock Group Line : SPC Stock Group Col
+    Scroll: Vertical
+[Line: SPC Stock Group Line]
+    Fields: SPC Group Name, SPC Group Bal
+[Field: SPC Group Name]
+    Use: Name Field
+    Set as: $Name
+    XML Tag: "GROUPNAME"
+[Field: SPC Group Bal]
+    Use: Amount Field
+    Set as: $ClosingValue
+    XML Tag: "CLOSINGVALUE"
+[Collection: SPC Stock Group Col]
+    Type: Stock Group
+    Fetch: Name, ClosingValue
+
+;; --- 4. Stock Item Report ---
+[Report: SPC Stock Items]
+    Form: SPC Stock Item Form
+[Form: SPC Stock Item Form]
+    Part: SPC Stock Item Part
+[Part: SPC Stock Item Part]
+    Line: SPC Stock Item Line
+    Repeat: SPC Stock Item Line : SPC Stock Item Col
+    Scroll: Vertical
+[Line: SPC Stock Item Line]
+    Fields: SPC Item Name, SPC Item Parent, SPC Item Bal, SPC Item Qty
+[Field: SPC Item Name]
+    Use: Name Field
+    Set as: $Name
+    XML Tag: "ITEMNAME"
+[Field: SPC Item Parent]
+    Use: Name Field
+    Set as: $Parent
+    XML Tag: "PARENTGROUP"
+[Field: SPC Item Bal]
+    Use: Amount Field
+    Set as: $ClosingValue
+    XML Tag: "CLOSINGVALUE"
+[Field: SPC Item Qty]
+    Use: Qty Primary Field
+    Set as: $ClosingBalance
+    XML Tag: "CLOSINGQTY"
+[Collection: SPC Stock Item Col]
+    Type: Stock Item
+    Fetch: Name, Parent, ClosingValue, ClosingBalance

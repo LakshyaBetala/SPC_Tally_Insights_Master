@@ -55,33 +55,26 @@ A **real-time financial intelligence dashboard** designed for Supreme Petro Chem
 
 ## 🚀 Quick Start
 
-### Local Development
+### Portable Desktop Application (Windows)
+The production-ready standalone application is packaged inside the `build` directory:
+1. Ensure your **Tally Prime** application is open on your computer or local network.
+2. Launch [SPC Tally Insights 1.0.0.exe](file:///c:/Users/laksh/SPC_Dashboard/build/SPC%20Tally%20Insights%201.0.0.exe).
+3. The dashboard opens in an elegant window, starting a background polling sync server on port `4900`.
+4. If your Tally is on a remote machine (e.g. your father's Tally computer at `192.168.0.2`), click the **Settings icon (⚙️)** in the top-right menu bar, configure the Tally Server IP, and save!
 
+### Local Development (Source Code)
+To run the source code on a development environment:
 ```bash
-# Clone the repository
+# 1. Clone the repository
 git clone https://github.com/LakshyaBetala/SPC_Tally_Insights_Master.git
 cd SPC_Tally_Insights_Master
 
-# Start a local server
-python -m http.server 8888
+# 2. Install Node.js dependencies
+npm install
 
-# Open in browser
-# Navigate to http://localhost:8888
+# 3. Start the application in development mode
+npm run dev
 ```
-
-**Alternative (Node.js)**:
-```bash
-npx http-server -p 8888
-```
-
-### Production Deployment
-
-The dashboard is fully static and can be deployed to:
-- **AWS S3 + CloudFront**
-- **Netlify / Vercel**
-- **GitHub Pages**
-- **Traditional Web Servers** (Apache, Nginx)
-- **Enterprise Servers** (on-premises)
 
 ---
 
@@ -89,51 +82,48 @@ The dashboard is fully static and can be deployed to:
 
 ### File Structure
 
-| File | Purpose | Language |
-|------|---------|----------|
-| `index.html` | Single Page Application shell | HTML (100 lines) |
-| `styles.css` | Design system & components | CSS (800+ lines) |
-| `app.js` | Navigation & interactivity | JavaScript (400+ lines) |
-| `charts.js` | Chart configurations | JavaScript (300+ lines) |
-| `data.js` | Mock data & data layer | JavaScript (1000+ lines) |
+| File | Purpose | Technology |
+|------|---------|------------|
+| [app.jsx](file:///c:/Users/laksh/SPC_Dashboard/app.jsx) | Main React Router shell & overall state controller | React (JSX) |
+| [components.jsx](file:///c:/Users/laksh/SPC_Dashboard/components.jsx) | Reusable visual widgets, KPI tiles, and layout frames | React (JSX) |
+| [server.js](file:///c:/Users/laksh/SPC_Dashboard/server.js) | Data sync daemon, incremental XML parser, and REST API | Node.js (Express) |
+| [main.js](file:///c:/Users/laksh/SPC_Dashboard/main.js) | Desktop shell lifecycle manager and window wrapper | Electron |
+| [views-a.jsx](file:///c:/Users/laksh/SPC_Dashboard/views-a.jsx) | **Overview** (KPIs, aging cards) and **Sales** analytics | React (JSX) |
+| [views-b.jsx](file:///c:/Users/laksh/SPC_Dashboard/views-b.jsx) | **Udhaari** (Dues details) and **Stock** (Inventory lists) | React (JSX) |
+| [views-c.jsx](file:///c:/Users/laksh/SPC_Dashboard/views-c.jsx) | **Reports** view containing summaries and scheduler cards | React (JSX) |
+| [spc_api.tdl](file:///c:/Users/laksh/SPC_Dashboard/spc_api.tdl) | Custom TDL (Tally Definition Language) query descriptors | Tally Prime TDL |
 
 ### Data Flow Architecture
 
 ```
-┌─────────────┐
-│ Tally Prime │
-│  (Accounts) │
-└──────┬──────┘
-       │ HTTP/XML (Port 9000)
-       ▼
-┌─────────────────────┐
-│  Tally Connect API  │
-│  (Data Source)      │
-└──────┬──────────────┘
-       │ XML Response
-       ▼
-┌─────────────────────────────┐
-│ Middleware Layer (Node.js)  │
-│ XML → JSON Conversion       │
-│ (Production deployment)     │
-└──────┬──────────────────────┘
-       │ JSON Data
-       ▼
-┌─────────────────────────────┐
-│   Dashboard Frontend        │
-│ (HTML/CSS/JavaScript)       │
-│ Real-time Visualization    │
-└─────────────────────────────┘
+┌─────────────────┐
+│   Tally Prime   │ (Accounting ledger database)
+└────────┬────────┘
+         │ XML query payload (Port 9000)
+         ▼
+┌─────────────────┐
+│  server.js API  │ (Checks ALTERID cache, queries new records only)
+└────────┬────────┘
+         │ Merges with tally_vouchers_cache.json
+         ▼
+┌─────────────────┐
+│  data_live.jsx  │ (Written in live directory, serves offline fallback)
+└────────┬────────┘
+         │ Serves /data.jsx endpoint
+         ▼
+┌─────────────────┐
+│  Electron App   │ (Renders high-fidelity dashboard views in app.jsx)
+└─────────────────┘
 ```
 
 ### Technology Stack
 
 ```
-Frontend:  HTML5 | CSS3 | ECMAScript 2020+
-Charts:    Chart.js (v3.x, CDN)
-Data:      JSON (Mock → Live)
-Backend:   Node.js Middleware (Optional, for production)
-Tally:     Tally Prime + Tally Connect API
+Desktop:   Electron (v41.7.x)
+Frontend:  React (v18.x) | Vanilla CSS & CSS Variables
+Charts:    Chart.js
+Backend:   Node.js (Express) | XML2JS Parser | Axios
+Tally:     Tally Prime + Custom TDL Collections
 ```
 
 ---
@@ -303,15 +293,16 @@ Mobile (<768px):   1-column stacked layout
 
 ---
 
-## 🤝 Future Enhancements
+## 🤝 Completed Features & Roadmap
 
-- [ ] Live Tally Connect integration
+- [x] **Live Tally Connect Integration**: Direct XML querying from active Tally Prime instance.
+- [x] **Desktop App Wrapper**: Built-in Electron wrapper packaging the dashboard into a standalone portable `.exe`.
+- [x] **Incremental Change-only Sync**: Fast updates using Tally's `ALTERID` check to fetch only new/modified vouchers.
+- [x] **Live Sync Status Indicators**: Live polling and progress percentages displayed directly in the topbar crumbs.
+- [x] **Custom IP Configuration**: Stateful Settings Modal allowing easy configurations of the target Tally PC IP.
 - [ ] Advanced filtering & drill-down capabilities
 - [ ] Custom report generation (PDF export)
 - [ ] Multi-user authentication
-- [ ] Email alert notifications
-- [ ] Mobile app wrapper
-- [ ] Predictive analytics integration
 
 ---
 

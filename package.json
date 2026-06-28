@@ -1,0 +1,57 @@
+{
+  "name": "books",
+  "version": "1.0.0",
+  "main": "main.js",
+  "build": {
+    "appId": "com.spc.dashboard",
+    "productName": "SPC Tally Insights",
+    "directories": {
+      "output": "build"
+    },
+    "win": {
+      "target": "portable"
+    },
+    "files": [
+      "main.js",
+      "server.js",
+      "utils.js",
+      "index.html",
+      "styles.css",
+      "*.jsx",
+      "*.svg",
+      "vendor/**/*",
+      "spc_api.tdl"
+    ],
+    "extraFiles": [
+      "tally_config.json"
+    ]
+  },
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win",
+    "test": "jest"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "axios": "^1.18.0",
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "xml2js": "^0.6.2"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.7",
+    "@babel/plugin-transform-modules-commonjs": "^7.29.7",
+    "@babel/preset-env": "^7.29.7",
+    "@babel/preset-react": "^7.29.7",
+    "@testing-library/dom": "^10.4.1",
+    "@testing-library/react": "^16.3.2",
+    "babel-jest": "^30.4.1",
+    "electron": "^41.7.1",
+    "electron-builder": "^26.15.3",
+    "jest": "^30.4.2",
+    "jest-environment-jsdom": "^30.4.1"
+  }
+}

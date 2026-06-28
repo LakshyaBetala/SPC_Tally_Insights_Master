@@ -1,282 +1,92 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SPC BI · Supreme Petro Chemicals</title>
-  <meta name="description" content="Real-time business intelligence for Supreme Petro Chemicals — Tally Connect integrated analytics across Sales, Orders, Inventory & Procurement.">
-  <link rel="stylesheet" href="styles.css">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%2300288e'/><text x='16' y='21' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='10' fill='white'>SPC</text></svg>">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SPC — Supreme Petro Chemicals · Business Books</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='12' fill='%23015C2F'/><text x='50' y='68' font-family='serif' font-size='38' font-weight='700' fill='white' text-anchor='middle'>SPC</text></svg>" />
+
+<!-- Google Fonts used by the design system -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="styles.css" />
+
+<script>
+  // Suppress benign ResizeObserver loop warnings
+  (function() {
+    if (typeof window.ResizeObserver !== 'undefined') {
+      const _RO = window.ResizeObserver;
+      window.ResizeObserver = class extends _RO {
+        constructor(cb) {
+          super(function(entries, obs) {
+            window.requestAnimationFrame(function() {
+              try { cb(entries, obs); } catch (e) {}
+            });
+          });
+        }
+      };
+    }
+    const _origError = window.console.error;
+    window.console.error = function() {
+      const m = arguments[0];
+      if (typeof m === 'string' && /ResizeObserver loop/.test(m)) return;
+      return _origError.apply(window.console, arguments);
+    };
+    window.addEventListener('error', function(e) {
+      if (e.message && /ResizeObserver loop/.test(e.message)) {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        return false;
+      }
+    }, true);
+  })();
+</script>
 </head>
 <body>
-  <a href="#main-content" class="skip-link">Skip to main content</a>
-  <div class="app">
-    <!-- SIDEBAR -->
-    <aside class="sidebar" role="navigation" aria-label="Main navigation">
-      <div class="sidebar-logo">
-        <div class="logo-mark">SPC</div>
-        <div class="logo-text-wrap">
-          <span class="logo-text">SPC BI</span>
-          <span class="logo-sub">Precision Analytics</span>
+  <div id="root">
+    <div style="display:flex;align-items:center;justify-content:center;height:100vh;font-family:'IBM Plex Sans',sans-serif;color:#015C2F;">
+      <div style="text-align:center">
+        <div style="font-size:28px;font-weight:600;margin-bottom:8px">SPC Business Books</div>
+        <div style="font-size:14px;color:#666;margin-bottom:20px">Loading dashboard…</div>
+        <div style="width:48px;height:48px;border:3px solid #e8f5e9;border-top-color:#015C2F;border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto"></div>
+        <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+        <div id="load-error" style="display:none;margin-top:20px;padding:16px 24px;background:#fff3cd;border:1px solid #ffc107;border-radius:8px;font-size:13px;color:#856404;max-width:400px">
+          <strong>Cannot load JSX files directly.</strong><br>
+          Run <code style="background:#f8f9fa;padding:2px 6px;border-radius:3px">node books_server.js</code> and open <code style="background:#f8f9fa;padding:2px 6px;border-radius:3px">http://localhost:3001</code>
         </div>
       </div>
-      <nav class="sidebar-nav">
-        <div class="nav-item active" data-view="overview" role="button" tabindex="0" aria-label="Overview">
-          <span class="material-symbols-outlined nav-icon">dashboard</span>
-          <span class="nav-label">Overview</span>
-        </div>
-        <div class="nav-item" data-view="sales" role="button" tabindex="0" aria-label="Sales">
-          <span class="material-symbols-outlined nav-icon">payments</span>
-          <span class="nav-label">Sales</span>
-        </div>
-        <div class="nav-item" data-view="orders" role="button" tabindex="0" aria-label="Orders">
-          <span class="material-symbols-outlined nav-icon">shopping_cart</span>
-          <span class="nav-label">Orders</span>
-        </div>
-        <div class="nav-item" data-view="inventory" role="button" tabindex="0" aria-label="Inventory">
-          <span class="material-symbols-outlined nav-icon">inventory_2</span>
-          <span class="nav-label">Inventory</span>
-        </div>
-        <div class="nav-item" data-view="procurement" role="button" tabindex="0" aria-label="Procurement">
-          <span class="material-symbols-outlined nav-icon">factory</span>
-          <span class="nav-label">Procurement</span>
-        </div>
-      </nav>
-      <div class="sidebar-footer">
-        <div class="nav-item nav-item-footer" role="button" tabindex="0">
-          <span class="material-symbols-outlined nav-icon">settings</span>
-          <span class="nav-label">Settings</span>
-        </div>
-        <div class="sync-indicator">
-          <div class="sync-dot"></div>
-          <span class="sync-text">Tally Connected</span>
-        </div>
-      </div>
-    </aside>
-
-    <!-- MAIN -->
-    <main class="main" id="main-content">
-      <header class="header">
-        <div class="header-left">
-          <h1 class="header-title">Supreme Petro Chemicals · FY 2025-26</h1>
-          <span class="sync-pill" id="sync-badge"><span class="material-symbols-outlined" style="font-size:14px">history</span> <span id="sync-status">Synced 2m ago</span></span>
-        </div>
-        <div class="header-right">
-          <button class="btn-action" id="btn-refresh" aria-label="Refresh data"><span class="material-symbols-outlined">sync</span><span class="btn-label">Refresh</span></button>
-          <button class="btn-action btn-outline" aria-label="Calendar"><span class="material-symbols-outlined">calendar_today</span></button>
-          <button class="btn-primary" id="btn-export" aria-label="Export"><span class="material-symbols-outlined">download</span><span class="btn-label">Export</span></button>
-        </div>
-      </header>
-
-      <div class="content">
-        <!-- OVERVIEW -->
-        <section class="dashboard-section active" id="view-overview">
-          <div class="section-grid grid-4" id="overview-kpis"></div>
-
-          <div class="section-grid grid-2-1 mt-24">
-            <div class="chart-card animate-in stagger-5">
-              <div class="chart-header">
-                <h3 class="chart-title">Monthly Revenue Trend</h3>
-                <div class="chart-legend">
-                  <span class="legend-dot primary"></span><span class="legend-label">FY 25-26</span>
-                  <span class="legend-dot muted"></span><span class="legend-label">Target</span>
-                </div>
-              </div>
-              <div class="chart-container" style="height:260px"><canvas id="chart-overview-revenue"></canvas></div>
-            </div>
-            <div class="chart-card animate-in stagger-6">
-              <div class="chart-header"><h3 class="chart-title">Order Pipeline</h3></div>
-              <div class="chart-container" style="height:260px"><canvas id="chart-overview-pipeline"></canvas></div>
-            </div>
-          </div>
-
-          <div class="chart-card mt-24 animate-in stagger-7">
-            <div class="chart-header">
-              <h3 class="chart-title">Critical Action Items</h3>
-              <span class="badge badge-danger" id="alert-count"></span>
-            </div>
-            <div id="overview-alerts" class="alert-list"></div>
-          </div>
-
-          <div class="section-grid grid-2 mt-24">
-            <div class="chart-card animate-in stagger-8">
-              <h3 class="chart-title mb-16">Chemical Storage Overview</h3>
-              <div id="storage-overview"></div>
-            </div>
-            <div class="forecast-card animate-in stagger-8">
-              <h3 class="forecast-title">Quarterly Forecast</h3>
-              <p class="forecast-sub">Based on current market trends and historical consumption patterns.</p>
-              <div class="forecast-metrics">
-                <div class="forecast-metric">
-                  <span class="forecast-label">Expected Revenue</span>
-                  <span class="forecast-value">₹112.5 Cr</span>
-                </div>
-                <div class="forecast-divider"></div>
-                <div class="forecast-metric">
-                  <span class="forecast-label">Confidence</span>
-                  <span class="forecast-value">94%</span>
-                </div>
-              </div>
-              <button class="forecast-btn"><span>Generate Deep Analysis</span><span class="material-symbols-outlined" style="font-size:18px">auto_awesome</span></button>
-            </div>
-          </div>
-        </section>
-
-        <!-- SALES -->
-        <section class="dashboard-section" id="view-sales">
-          <div class="section-grid grid-4" id="sales-kpis"></div>
-          <div class="section-grid grid-2 mt-24">
-            <div class="chart-card animate-in stagger-5">
-              <div class="chart-header">
-                <h3 class="chart-title">Actual vs Target Performance</h3>
-                <div class="chart-legend">
-                  <span class="legend-dot primary"></span><span class="legend-label">Actual</span>
-                  <span class="legend-dot muted"></span><span class="legend-label">Target</span>
-                </div>
-              </div>
-              <div class="chart-container" style="height:260px"><canvas id="chart-sales-revenue"></canvas></div>
-            </div>
-            <div class="chart-card animate-in stagger-6">
-              <div class="chart-header"><h3 class="chart-title">Top Products</h3></div>
-              <div class="chart-container" style="height:260px"><canvas id="chart-sales-products"></canvas></div>
-            </div>
-          </div>
-          <div class="section-grid grid-2 mt-24">
-            <div class="chart-card animate-in stagger-7">
-              <div class="chart-header"><h3 class="chart-title">Geographical Mix</h3></div>
-              <div id="sales-regions"></div>
-            </div>
-            <div class="chart-card animate-in stagger-8">
-              <div class="chart-header">
-                <h3 class="chart-title">Receivables Ageing</h3>
-                <span class="badge badge-danger-soft">Due in 7 Days: <strong id="recv-7d"></strong></span>
-              </div>
-              <table class="data-table" id="sales-receivables"><thead><tr><th>Bucket</th><th class="text-right">Amount</th><th class="text-right">Invoices</th><th>Share</th></tr></thead><tbody></tbody></table>
-            </div>
-          </div>
-          <div class="chart-card mt-24 animate-in stagger-9">
-            <div class="chart-header"><h3 class="chart-title">Recent High-Value Invoices</h3></div>
-            <table class="data-table" id="sales-invoices"><thead><tr><th>Invoice ID</th><th>Customer</th><th>Product</th><th class="text-right">Value</th><th>Status</th><th>Action</th></tr></thead><tbody></tbody></table>
-          </div>
-        </section>
-
-        <!-- ORDERS -->
-        <section class="dashboard-section" id="view-orders">
-          <div class="section-grid grid-4" id="orders-kpis"></div>
-          <div class="section-grid grid-2 mt-24">
-            <div class="chart-card animate-in stagger-5">
-              <div class="chart-header"><h3 class="chart-title">Status Pipeline</h3></div>
-              <div class="chart-container" style="height:260px"><canvas id="chart-orders-status"></canvas></div>
-            </div>
-            <div class="chart-card animate-in stagger-6">
-              <div class="chart-header">
-                <h3 class="chart-title">Delivery Reliability (Last 6 Months)</h3>
-                <div class="chart-legend">
-                  <span class="legend-dot primary"></span><span class="legend-label">On-Time</span>
-                  <span class="legend-dot danger"></span><span class="legend-label">Delayed</span>
-                </div>
-              </div>
-              <div class="chart-container" style="height:260px"><canvas id="chart-orders-delivery"></canvas></div>
-            </div>
-          </div>
-          <div class="chart-card mt-24 animate-in stagger-7">
-            <div class="chart-header">
-              <h3 class="chart-title">Master Ledger: Recent Orders</h3>
-              <div class="search-box"><span class="material-symbols-outlined" style="font-size:16px;color:var(--text-3)">search</span><input type="text" placeholder="Search Master Ledger..." class="search-input" id="order-search"></div>
-            </div>
-            <table class="data-table" id="orders-recent"><thead><tr><th>Order ID</th><th>Customer Entity</th><th>Logistics Status</th><th class="text-right">Quantity (MT)</th><th class="text-right">Value (INR)</th><th>Actions</th></tr></thead><tbody></tbody></table>
-          </div>
-        </section>
-
-        <!-- INVENTORY -->
-        <section class="dashboard-section" id="view-inventory">
-          <div class="section-header animate-in stagger-1">
-            <div class="section-breadcrumb"><span class="text-muted">WAREHOUSE / CENTRAL TERMINAL</span></div>
-            <h2 class="section-title-lg">Inventory Health Dashboard</h2>
-          </div>
-          <div class="section-grid grid-4 mt-16" id="inventory-kpis"></div>
-          <div class="section-grid grid-2 mt-24">
-            <div class="chart-card animate-in stagger-5">
-              <div class="chart-header">
-                <h3 class="chart-title">Category Distribution</h3>
-                <span class="text-muted label-caps">Values in ₹ Lakhs</span>
-              </div>
-              <div class="chart-container" style="height:260px"><canvas id="chart-inv-category"></canvas></div>
-            </div>
-            <div class="chart-card animate-in stagger-6">
-              <div class="chart-header">
-                <h3 class="chart-title">Live Monitors</h3>
-                <span class="text-muted label-caps">Immediate intervention required for flagged units</span>
-              </div>
-              <div id="inv-thresholds"></div>
-            </div>
-          </div>
-          <div class="chart-card mt-24 animate-in stagger-7">
-            <div class="chart-header">
-              <h3 class="chart-title">Stock Movement Ledger</h3>
-              <div class="search-box"><span class="material-symbols-outlined" style="font-size:16px;color:var(--text-3)">search</span><input type="text" placeholder="Filter SKU..." class="search-input"></div>
-            </div>
-            <table class="data-table" id="inv-movement"><thead><tr><th>Major SKU</th><th class="text-right">Open (MT)</th><th class="text-right">Purchased (MT)</th><th class="text-right">Sold (MT)</th><th class="text-right">Transfer (MT)</th><th class="text-right">Closing (MT)</th><th>Status</th></tr></thead><tbody></tbody></table>
-          </div>
-        </section>
-
-        <!-- PROCUREMENT -->
-        <section class="dashboard-section" id="view-procurement">
-          <div class="section-grid grid-4" id="procurement-kpis"></div>
-          <div class="section-grid grid-2 mt-24">
-            <div class="chart-card animate-in stagger-5">
-              <div class="chart-header">
-                <h3 class="chart-title">Purchase Spend Velocity</h3>
-                <div class="chart-legend"><span class="legend-dot primary"></span><span class="legend-label">Monthly</span></div>
-              </div>
-              <div class="chart-container" style="height:260px"><canvas id="chart-proc-trend"></canvas></div>
-            </div>
-            <div class="chart-card animate-in stagger-6">
-              <div class="chart-header"><h3 class="chart-title">Supplier Concentration</h3></div>
-              <div class="chart-container" style="height:260px"><canvas id="chart-proc-supplier"></canvas></div>
-            </div>
-          </div>
-          <div class="section-grid grid-2 mt-24">
-            <div class="chart-card animate-in stagger-7">
-              <div class="chart-header">
-                <h3 class="chart-title">MSME Compliance Tracker</h3>
-                <span class="text-muted label-caps">Statutory 45-Day Liability Monitoring</span>
-              </div>
-              <table class="data-table" id="proc-msme"><thead><tr><th>Vendor Name</th><th class="text-right">Age (Days)</th><th class="text-right">Amount</th><th>Status</th></tr></thead><tbody></tbody></table>
-            </div>
-            <div class="chart-card animate-in stagger-8">
-              <div class="chart-header">
-                <h3 class="chart-title">ITC Reversal Risk Ledger</h3>
-                <span class="text-muted label-caps">GSTR-2B Mismatch Monitoring</span>
-              </div>
-              <table class="data-table" id="proc-itc"><thead><tr><th>Vendor GSTIN</th><th class="text-right">Mismatch Val</th><th>Risk Level</th><th>Action</th></tr></thead><tbody></tbody></table>
-            </div>
-          </div>
-          <div class="section-grid grid-2 mt-24">
-            <div class="insight-card animate-in stagger-9">
-              <div class="insight-image">
-                <div class="insight-overlay">
-                  <span class="badge badge-accent">Industry Focus</span>
-                  <h4 class="insight-image-title">Integrated Logistics Hub</h4>
-                  <span class="insight-image-sub">• Optimal Operations</span>
-                </div>
-              </div>
-            </div>
-            <div class="forecast-card animate-in stagger-9">
-              <h3 class="forecast-title">Strategic Sourcing Insights</h3>
-              <p class="forecast-sub">Predictive modeling suggests a 4.2% reduction in raw material costs for Q3 based on current supplier concentration shifts.</p>
-              <button class="forecast-btn"><span>View Full Report</span><span class="material-symbols-outlined" style="font-size:18px">arrow_forward</span></button>
-            </div>
-          </div>
-        </section>
-      </div>
-    </main>
+    </div>
   </div>
-  <div class="toast" id="toast" role="alert" aria-live="polite"></div>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-  <script src="data.js"></script>
-  <script src="charts.js"></script>
-  <script src="app.js"></script>
+
+  <!-- React 18 & Babel loaded locally for robust offline usage -->
+  <script src="vendor/react.production.min.js"></script>
+  <script src="vendor/react-dom.production.min.js"></script>
+  <script src="vendor/babel.min.js"></script>
+
+  <!-- SheetJS for Excel export loaded locally -->
+  <script src="vendor/xlsx.full.min.js"></script>
+
+  <!-- App modules (must be served via HTTP, not file://) -->
+  <script type="text/babel" data-type="module" src="tweaks-panel.jsx"></script>
+  <script type="text/babel" data-type="module" src="data.jsx"></script>
+  <script type="text/babel" data-type="module" src="charts.jsx"></script>
+  <script type="text/babel" data-type="module" src="components.jsx"></script>
+  <script type="text/babel" data-type="module" src="views-a.jsx"></script>
+  <script type="text/babel" data-type="module" src="views-b.jsx"></script>
+  <script type="text/babel" data-type="module" src="views-c.jsx"></script>
+  <script type="text/babel" data-type="module" src="party-drawer.jsx"></script>
+  <script type="text/babel" data-type="module" src="app.jsx"></script>
+
+  <script>
+    // Show helpful error if files can't load (file:// protocol)
+    setTimeout(function() {
+      if (!window.SPC) {
+        var el = document.getElementById('load-error');
+        if (el) el.style.display = 'block';
+      }
+    }, 5000);
+  </script>
 </body>
 </html>
